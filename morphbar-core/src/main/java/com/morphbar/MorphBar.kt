@@ -1,0 +1,227 @@
+package com.morphbar
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlin.math.abs
+import kotlin.math.floor
+
+/** How far the icon sits above center when a label is shown under it. */
+private val LabelIconShift = 8.dp
+
+/**
+ * A bottom navigation bar whose look comes entirely from [style].
+ *
+ * @param centerAction content shown in the shape's center gap (e.g. a FAB), only used
+ * when [BarShape.centerGap] is greater than zero.
+ */
+@Composable
+fun MorphBar(
+    items: List<BarItem>,
+    selectedIndex: Int,
+    onItemSelected: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    style: BarStyle = BarStyle(),
+    centerAction: (@Composable () -> Unit)? = null,
+) {
+    require(items.isNotEmpty()) { "MorphBar needs at least one item" }
+    val animatedIndex = animateFloatAsState(
+        targetValue = selectedIndex.coerceIn(0, items.lastIndex).toFloat(),
+        animationSpec = style.animationSpec,
+        label = "MorphBarIndex",
+    )
+    val density = LocalDensity.current
+    val gapPx = with(density) { style.shape.centerGap.toPx() }
+    val insetPx = with(density) { style.shape.horizontalInset.toPx() }
+    val labelShiftPx = with(density) {
+        val labelUnderIcon = style.itemDisplay == ItemDisplay.Icon && style.labelMode != LabelMode.Never
+        if (labelUnderIcon) LabelIconShift.toPx() else 0f
+    }
+    val count = items.size
+
+    Box(
+        modifier
+            .padding(
+                start = style.horizontalMargin,
+                end = style.horizontalMargin,
+                bottom = style.bottomMargin,
+            )
+            .fillMaxWidth()
+            .height(style.height)
+            .drawWithCache {
+                // Static shapes are built once per size; moving shapes every frame.
+                val staticPath = if (style.shape.followsSelection) null
+                else style.shape.createPath(size, size.width / 2f, count, this)
+                onDrawBehind {
+                    val ltrX = insetPx + slotCenterX(animatedIndex.value, count, size.width - 2 * insetPx, gapPx)
+                    // Row places item 0 on the right in RTL, so mirror the anchor too.
+                    val anchorX = if (layoutDirection == LayoutDirection.Rtl) size.width - ltrX else ltrX
+                    val path = staticPath ?: style.shape.createPath(size, anchorX, count, this)
+                    with(style.material) { drawContainer(path, style.colors) }
+                    with(style.indicator) {
+                        drawIndicator(Offset(anchorX, size.height / 2f - labelShiftPx), style.colors)
+                    }
+                }
+            },
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = style.shape.horizontalInset)
+                .selectableGroup(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            items.forEachIndexed { index, item ->
+                if (gapPx > 0f && index == count / 2) {
+                    Spacer(Modifier.width(style.shape.centerGap))
+                }
+                MorphBarSlot(
+                    item = item,
+                    index = index,
+                    selected = index == selectedIndex,
+                    animatedIndex = animatedIndex,
+                    style = style,
+                    onClick = { onItemSelected(index) },
+                )
+            }
+        }
+        if (centerAction != null && gapPx > 0f) {
+            Box(
+                Modifier
+                    .align(Alignment.TopCenter)
+                    .offset(y = style.shape.centerActionOffset),
+            ) { centerAction() }
+        }
+    }
+}
+
+@Composable
+private fun RowScope.MorphBarSlot(
+    item: BarItem,
+    index: Int,
+    selected: Boolean,
+    animatedIndex: State<Float>,
+    style: BarStyle,
+    onClick: () -> Unit,
+) {
+    val tint by animateColorAsState(
+        targetValue = if (selected) style.colors.selectedContent else style.colors.unselectedContent,
+        label = "MorphBarTint",
+    )
+    val showLabel = when (style.labelMode) {
+        LabelMode.Always -> true
+        LabelMode.SelectedOnly -> selected
+        LabelMode.Never -> false
+    }
+    val liftPx = with(LocalDensity.current) { style.indicator.selectedIconLift.toPx() }
+
+    Column(
+        modifier = Modifier
+            .weight(1f)
+            .fillMaxHeight()
+            .selectable(
+                selected = selected,
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                role = Role.Tab,
+                onClick = onClick,
+            ),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        when (style.itemDisplay) {
+            ItemDisplay.Icon -> {
+                Image(
+                    painter = rememberVectorPainter(if (selected) item.selectedIcon else item.icon),
+                    contentDescription = if (showLabel) null else item.label,
+                    colorFilter = ColorFilter.tint(tint),
+                    modifier = Modifier
+                        .size(style.iconSize)
+                        .graphicsLayer {
+                            // Read in the layer block: animating the lift never recomposes.
+                            val fraction = (1f - abs(animatedIndex.value - index)).coerceIn(0f, 1f)
+                            translationY = -liftPx * fraction
+                        },
+                )
+                AnimatedVisibility(visible = showLabel) {
+                    BasicText(
+                        text = item.label,
+                        style = TextStyle(color = tint, fontSize = 11.sp, fontWeight = FontWeight.Medium),
+                        maxLines = 1,
+                        modifier = Modifier.padding(top = 2.dp),
+                    )
+                }
+            }
+            ItemDisplay.Dot -> {
+                val dot by animateDpAsState(if (selected) 14.dp else 6.dp, label = "MorphBarDot")
+                Box(
+                    Modifier
+                        .size(dot)
+                        .background(tint, CircleShape)
+                        .semantics { contentDescription = item.label },
+                )
+            }
+            ItemDisplay.Text -> BasicText(
+                text = item.label,
+                style = TextStyle(
+                    color = tint,
+                    fontSize = 13.sp,
+                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                ),
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+/** Center x of the slot at a (possibly fractional, mid-animation) [index]. */
+internal fun slotCenterX(index: Float, count: Int, width: Float, gap: Float): Float {
+    val slot = (width - gap) / count
+    fun center(i: Int): Float = slot * (i + 0.5f) + if (gap > 0f && i >= count / 2) gap else 0f
+    val lower = floor(index).toInt().coerceIn(0, count - 1)
+    val upper = (lower + 1).coerceAtMost(count - 1)
+    val fraction = index - lower
+    return center(lower) + (center(upper) - center(lower)) * fraction
+}
