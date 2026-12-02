@@ -1,8 +1,10 @@
 name: Publish to Maven Central
 
+# Manual only for now: releases currently go through JitPack.
+# Once Maven Central secrets are set up (docs/publishing.md, step 7),
+# replace this with `release: types: [published]` to publish on every GitHub release.
 on:
-  release:
-    types: [published]
+  workflow_dispatch:
 
 jobs:
   publish:

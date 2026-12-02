@@ -134,7 +134,7 @@ implementation("io.github.islam-engineer.morphbar:morphbar-presets:0.1.0")
 
 ## Step 7 — Release from GitHub automatically (optional)
 
-`.github/workflows/publish.yml` is already in the project. It publishes whenever you create a GitHub release.
+`.github/workflows/publish.yml` is already in the project. It is **manual-only** for now (Actions → Publish to Maven Central → Run workflow). After adding the secrets below, change its trigger to `release: types: [published]` so every GitHub release publishes automatically.
 
 1. In GitHub: **Settings → Secrets and variables → Actions → New repository secret**, add:
    `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `SIGNING_KEY` (the full content of `private-key.asc`),
