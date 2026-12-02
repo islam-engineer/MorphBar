@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.sp
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.morphbar.MorphBar
 import com.morphbar.presets.BarPresets
+import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -126,6 +127,8 @@ class PromoAssets {
     @Test
     @Config(sdk = [35], qualifiers = "w700dp-h1400dp-hdpi")
     fun demoGif() {
+        // Frames are only written to disk when recording (./gradlew :sample:recordRoborazziDebug).
+        assumeTrue(System.getProperty("roborazzi.test.record") == "true")
         var selected by mutableIntStateOf(0)
         compose.mainClock.autoAdvance = false
         compose.setContent {

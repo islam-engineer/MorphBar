@@ -47,10 +47,10 @@ dependencyResolutionManagement {
 
 // app/build.gradle.kts
 dependencies {
-    implementation("com.github.islam-engineer.MorphBar:morphbar-presets:0.1.0") // everything
+    implementation("com.github.islam-engineer.MorphBar:morphbar-presets:0.2.0") // everything
     // or pick parts:
-    // implementation("com.github.islam-engineer.MorphBar:morphbar-core:0.1.0")    // API + shapes + indicators
-    // implementation("com.github.islam-engineer.MorphBar:morphbar-effects:0.1.0") // glow / glass / neon materials
+    // implementation("com.github.islam-engineer.MorphBar:morphbar-core:0.2.0")    // API + shapes + indicators
+    // implementation("com.github.islam-engineer.MorphBar:morphbar-effects:0.2.0") // glow / glass / neon materials
 }
 ```
 
@@ -82,8 +82,7 @@ Scaffold(
 
 ## Customization
 
-Every option below has a default, so set only what you want to change. Options marked **0.2** are on `main`
-and ship in the next release.
+Every option below has a default, so set only what you want to change.
 
 ### Start from a preset
 
@@ -126,11 +125,11 @@ Or build one from scratch with `BarStyle(...)`.
 | `labelMode` | `LabelMode.Never` | `Always`, `SelectedOnly` or `Never` |
 | `itemDisplay` | `ItemDisplay.Icon` | `Icon`, `Dot` (dots instead of icons) or `Text` (labels only) |
 | `iconSize` | `24.dp` | icon size |
-| `selectedIconSize` **0.2** | `null` (= `iconSize`) | size of the selected icon, animated |
-| `labelStyle` **0.2** | 11sp Medium | any `TextStyle`: size, weight, font family, letter spacing |
-| `selectedLabelStyle` **0.2** | `null` (= `labelStyle`) | text style of the selected label |
-| `labelSpacing` **0.2** | `2.dp` | gap between icon and label |
-| `dotSize` / `selectedDotSize` **0.2** | `6.dp` / `14.dp` | dot sizes for `ItemDisplay.Dot` |
+| `selectedIconSize` | `null` (= `iconSize`) | size of the selected icon, animated |
+| `labelStyle` | 11sp Medium | any `TextStyle`: size, weight, font family, letter spacing |
+| `selectedLabelStyle` | `null` (= `labelStyle`) | text style of the selected label |
+| `labelSpacing` | `2.dp` | gap between icon and label |
+| `dotSize` / `selectedDotSize` | `6.dp` / `14.dp` | dot sizes for `ItemDisplay.Dot` |
 | `animationSpec` | spring (0.72, MediumLow) | any `AnimationSpec<Float>`, e.g. `tween(250)` for no bounce |
 
 ```kotlin
@@ -157,11 +156,11 @@ style = BarPresets.FloatingPill.copy(
 | `label` | — | text, also used for accessibility |
 | `icon` | `null` | `ImageVector` (e.g. `Icons.Rounded.Home`) |
 | `selectedIcon` | `icon` | different icon when selected (outlined → filled) |
-| `painter` **0.2** | `null` | any `Painter`: `{ painterResource(R.drawable.ic_home) }`, Coil images |
-| `selectedPainter` **0.2** | `painter` | painter when selected |
-| `tintIcon` **0.2** | `true` | `false` keeps multicolor icons, logos, avatars as they are |
-| `selectedColor` **0.2** | `null` | this tab's selected icon/label color |
-| `indicatorColor` **0.2** | `null` | this tab's indicator color (fades between tabs) |
+| `painter` | `null` | any `Painter`: `{ painterResource(R.drawable.ic_home) }`, Coil images |
+| `selectedPainter` | `painter` | painter when selected |
+| `tintIcon` | `true` | `false` keeps multicolor icons, logos, avatars as they are |
+| `selectedColor` | `null` | this tab's selected icon/label color |
+| `indicatorColor` | `null` | this tab's indicator color (fades between tabs) |
 
 ```kotlin
 BarItem("Home", Icons.Outlined.Home, selectedIcon = Icons.Filled.Home)
@@ -181,8 +180,8 @@ BarItem("Me", painter = { rememberAsyncImagePainter(avatarUrl) }, tintIcon = fal
 | `indicator` | — | indicator fill |
 | `accent` | `indicator` | borders, neon start color, glows |
 | `accentSecondary` | `accent` | neon end color, gradients |
-| `selectedLabel` **0.2** | `null` (= `selectedContent`) | selected label only |
-| `unselectedLabel` **0.2** | `null` (= `unselectedContent`) | other labels only |
+| `selectedLabel` | `null` (= `selectedContent`) | selected label only |
+| `unselectedLabel` | `null` (= `unselectedContent`) | other labels only |
 
 `BarColors.Dark` and `BarColors.Light` are ready to use. To follow your Material theme:
 
@@ -290,8 +289,7 @@ sample            gallery app + @Preview file + screenshot tests that render doc
 
 ## Roadmap
 
-- **0.2** real backdrop blur (RenderEffect, API 31+), liquid-lens refraction (AGSL, API 33+), animated holographic, rounded polygon corners
-- **0.3** badges, haptics, long-press, more island modes
+- **0.3** badges, haptics, long-press, real backdrop blur (RenderEffect, API 31+), liquid-lens refraction (AGSL, API 33+), animated holographic, rounded polygon corners, more island modes
 - **1.0** XML View wrapper, stable API
 - **1.x** Compose Multiplatform (Android + iOS + Desktop)
 

@@ -145,7 +145,7 @@ val myStyle = BarPresets.DualToneNeon.copy(
 | `LiquidGlassMaterial(opacity)` | translucent `container` + sheen |
 | `HolographicMaterial(spectrum)` | its own pastel gradient |
 
-> Glass materials are visual approximations in 0.1 — they don't blur what's behind the bar yet.
+> Glass materials are visual approximations for now — they don't blur what's behind the bar yet.
 
 ## Indicators
 
@@ -231,4 +231,4 @@ object RingIndicator : BarIndicator {
 ## Right-to-left
 
 The bar follows the layout direction: in Arabic or Urdu, item 0 is on the right and the indicator follows it.
-Known gap in 0.1: `SplitDockBarShape` with an odd item count isn't mirrored yet.
+Known gap: `SplitDockBarShape` with an odd item count isn't mirrored yet.
