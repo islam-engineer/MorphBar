@@ -1,11 +1,27 @@
-# MorphBar
+# MorphBar — Animated Bottom Navigation Bar for Jetpack Compose
 
 [![JitPack](https://jitpack.io/v/islam-engineer/MorphBar.svg)](https://jitpack.io/#islam-engineer/MorphBar)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 ![minSdk](https://img.shields.io/badge/minSdk-24-green.svg)
+![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-ready-4285F4.svg)
 
-**A bottom navigation bar for Jetpack Compose with 64 ready-made styles** — glass, neon, neumorphic,
-brutalist, notches, waves, hexagons, a radial action menu and morphing "island" modes.
+**MorphBar is an Android bottom navigation bar library for Jetpack Compose with 64 animated styles** —
+glassmorphism, neon, neumorphism, brutalist, curved notch with FAB, waves, hexagons, a radial FAB menu
+and morphing "Dynamic Island" style modes (media player, voice input, AI prompt).
+Drop-in replacement for `NavigationBar` / `BottomNavigationView`, written in 100% Kotlin.
+
+<p align="center">
+  <img src="docs/images/demo.gif" alt="MorphBar animated bottom navigation bar demo for Jetpack Compose" width="420">
+</p>
+
+**Why MorphBar**
+
+- 🎨 **64 ready-made styles**, or mix shape × material × indicator to make your own
+- ✨ **Smooth animations**: sliding indicator, moving notch, raised circle, glow — no recomposition per frame
+- 🔘 **Center FAB, curved notch and radial fan menu** built in
+- 🏝️ **Island modes**: the bar morphs into a media player, voice waveform or AI prompt
+- 🔤 **Fully customizable**: text style, icon size, per-tab colors, drawable icons, RTL
+- 🪶 Pure Compose, no XML, minSdk 24
 
 ![MorphBar presets](docs/images/hero.png)
 
