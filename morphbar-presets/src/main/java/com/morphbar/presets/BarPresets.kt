@@ -2,8 +2,11 @@ package com.morphbar.presets
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.morphbar.BarColors
 import com.morphbar.BarIndicator
 import com.morphbar.BarShape
@@ -567,6 +570,8 @@ object BarPresets {
             BarStyle(
                 indicator = UnderlineIndicator(width = 16.dp),
                 itemDisplay = ItemDisplay.Text,
+                labelStyle = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Medium),
+                selectedLabelStyle = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold),
                 colors = dark.copy(container = Color(0xFF1A1F2B), indicator = Color.White),
             ),
         ),

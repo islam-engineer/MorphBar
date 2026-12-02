@@ -41,15 +41,12 @@ import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import kotlin.math.abs
 import kotlin.math.floor
-
-/** How far the icon sits above center when a label is shown under it. */
-private val LabelIconShift = 8.dp
 
 /**
  * A bottom navigation bar whose look comes entirely from [style].
@@ -77,9 +74,19 @@ fun MorphBar(
     val insetPx = with(density) { style.shape.horizontalInset.toPx() }
     val labelShiftPx = with(density) {
         val labelUnderIcon = style.itemDisplay == ItemDisplay.Icon && style.labelMode != LabelMode.Never
-        if (labelUnderIcon) LabelIconShift.toPx() else 0f
+        if (labelUnderIcon) {
+            // Half of (label line + spacing): the icon sits this far above center.
+            val fontSize = style.labelStyle.fontSize.takeIf { it.isSp } ?: DefaultLabelStyle.fontSize
+            fontSize.toPx() * 1.3f / 2f + style.labelSpacing.toPx() / 2f
+        } else 0f
     }
     val count = items.size
+    val safeIndex = selectedIndex.coerceIn(0, items.lastIndex)
+    // Per-item indicator colors fade into each other when the selection moves.
+    val indicatorColor = animateColorAsState(
+        targetValue = items[safeIndex].indicatorColor ?: style.colors.indicator,
+        label = "MorphBarIndicatorColor",
+    )
 
     Box(
         modifier
@@ -100,8 +107,11 @@ fun MorphBar(
                     val anchorX = if (layoutDirection == LayoutDirection.Rtl) size.width - ltrX else ltrX
                     val path = staticPath ?: style.shape.createPath(size, anchorX, count, this)
                     with(style.material) { drawContainer(path, style.colors) }
+                    val colors = indicatorColor.value.let {
+                        if (it == style.colors.indicator) style.colors else style.colors.copy(indicator = it)
+                    }
                     with(style.indicator) {
-                        drawIndicator(Offset(anchorX, size.height / 2f - labelShiftPx), style.colors)
+                        drawIndicator(Offset(anchorX, size.height / 2f - labelShiftPx), colors)
                     }
                 }
             },
@@ -146,10 +156,21 @@ private fun RowScope.MorphBarSlot(
     style: BarStyle,
     onClick: () -> Unit,
 ) {
+    val colors = style.colors
     val tint by animateColorAsState(
-        targetValue = if (selected) style.colors.selectedContent else style.colors.unselectedContent,
+        targetValue = if (selected) item.selectedColor ?: colors.selectedContent else colors.unselectedContent,
         label = "MorphBarTint",
     )
+    val labelColor by animateColorAsState(
+        targetValue = if (selected) {
+            item.selectedColor ?: colors.selectedLabel ?: colors.selectedContent
+        } else {
+            colors.unselectedLabel ?: colors.unselectedContent
+        },
+        label = "MorphBarLabelColor",
+    )
+    val labelStyle = (if (selected) style.selectedLabelStyle ?: style.labelStyle else style.labelStyle)
+        .merge(TextStyle(color = labelColor))
     val showLabel = when (style.labelMode) {
         LabelMode.Always -> true
         LabelMode.SelectedOnly -> selected
@@ -173,29 +194,44 @@ private fun RowScope.MorphBarSlot(
     ) {
         when (style.itemDisplay) {
             ItemDisplay.Icon -> {
-                Image(
-                    painter = rememberVectorPainter(if (selected) item.selectedIcon else item.icon),
-                    contentDescription = if (showLabel) null else item.label,
-                    colorFilter = ColorFilter.tint(tint),
-                    modifier = Modifier
-                        .size(style.iconSize)
-                        .graphicsLayer {
-                            // Read in the layer block: animating the lift never recomposes.
-                            val fraction = (1f - abs(animatedIndex.value - index)).coerceIn(0f, 1f)
-                            translationY = -liftPx * fraction
-                        },
+                val iconSize by animateDpAsState(
+                    targetValue = if (selected) style.selectedIconSize ?: style.iconSize else style.iconSize,
+                    label = "MorphBarIconSize",
                 )
+                val painter = itemPainter(item, selected)
+                // Fixed-size slot (the largest icon size) so labels line up while sizes animate.
+                val slot = maxOf(style.iconSize, style.selectedIconSize ?: style.iconSize)
+                Box(Modifier.size(slot), contentAlignment = Alignment.Center) {
+                    if (painter != null) {
+                        Image(
+                            painter = painter,
+                            contentDescription = if (showLabel) null else item.label,
+                            colorFilter = if (item.tintIcon) ColorFilter.tint(tint) else null,
+                            modifier = Modifier
+                                .size(iconSize)
+                                .graphicsLayer {
+                                    // Read in the layer block: animating the lift never recomposes.
+                                    val fraction = (1f - abs(animatedIndex.value - index)).coerceIn(0f, 1f)
+                                    translationY = -liftPx * fraction
+                                },
+                        )
+                    }
+                }
                 AnimatedVisibility(visible = showLabel) {
                     BasicText(
                         text = item.label,
-                        style = TextStyle(color = tint, fontSize = 11.sp, fontWeight = FontWeight.Medium),
+                        style = labelStyle,
                         maxLines = 1,
-                        modifier = Modifier.padding(top = 2.dp),
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(top = style.labelSpacing),
                     )
                 }
             }
             ItemDisplay.Dot -> {
-                val dot by animateDpAsState(if (selected) 14.dp else 6.dp, label = "MorphBarDot")
+                val dot by animateDpAsState(
+                    targetValue = if (selected) style.selectedDotSize else style.dotSize,
+                    label = "MorphBarDot",
+                )
                 Box(
                     Modifier
                         .size(dot)
@@ -205,15 +241,21 @@ private fun RowScope.MorphBarSlot(
             }
             ItemDisplay.Text -> BasicText(
                 text = item.label,
-                style = TextStyle(
-                    color = tint,
-                    fontSize = 13.sp,
-                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                ),
+                style = labelStyle,
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
+}
+
+/** The item's painter for its state: [BarItem.painter] wins over [BarItem.icon]; null when it has neither. */
+@Composable
+internal fun itemPainter(item: BarItem, selected: Boolean): Painter? {
+    val painterFactory = if (selected) item.selectedPainter ?: item.painter else item.painter
+    if (painterFactory != null) return painterFactory()
+    val vector = (if (selected) item.selectedIcon else null) ?: item.icon ?: return null
+    return rememberVectorPainter(vector)
 }
 
 /** Center x of the slot at a (possibly fractional, mid-animation) [index]. */

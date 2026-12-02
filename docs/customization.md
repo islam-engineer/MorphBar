@@ -14,7 +14,98 @@ BarStyle(
     labelMode = LabelMode.Never,
     itemDisplay = ItemDisplay.Icon,
     iconSize = 24.dp,
+    selectedIconSize = 28.dp,                     // null = same as iconSize
+    labelStyle = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Medium),
+    selectedLabelStyle = null,                    // null = same as labelStyle
+    labelSpacing = 2.dp,
+    dotSize = 6.dp, selectedDotSize = 14.dp,      // for ItemDisplay.Dot
     animationSpec = spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow),
+)
+```
+
+> Try every option live: the sample app's **Playground** card (and the "Playground" `@Preview` in
+> `sample/.../Previews.kt`) has sliders for icon and text size, label modes, colors and fonts.
+>
+> ![Playground](images/custom/playground.png)
+
+## Text, icons and colors
+
+### Icon size
+
+```kotlin
+style = BarPresets.FloatingPill.copy(
+    iconSize = 22.dp,          // unselected icons
+    selectedIconSize = 32.dp,  // selected icon grows (animated)
+)
+```
+
+### Label text: size, weight, font
+
+`labelStyle` is a normal Compose `TextStyle`, so anything works: size, weight, font family, letter spacing.
+The color always comes from `BarColors` (below).
+
+```kotlin
+style = BarPresets.FloatingPill.copy(
+    labelMode = LabelMode.Always,
+    labelStyle = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Medium, fontFamily = myFont),
+    selectedLabelStyle = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, fontFamily = myFont),
+    labelSpacing = 4.dp,
+)
+```
+
+![Bigger icons and labels](images/custom/sizes.png)
+
+![Serif labels](images/custom/serif-labels.png)
+
+Keep labels on one line: long labels are cut with "…". If you use large text, raise `height` too.
+
+### Colors
+
+```kotlin
+style = BarPresets.named("Floating Pill Light")!!.style.let {
+    it.copy(colors = it.colors.copy(
+        selectedContent = Color(0xFFF472B6),          // selected icon (and label)
+        indicator = Color(0xFFF472B6).copy(alpha = 0.22f),
+    ))
+}
+```
+
+![Selected color](images/custom/selected-color.png)
+
+Labels use the icon colors by default. To color them differently, set `selectedLabel` / `unselectedLabel`
+in `BarColors`.
+
+### A different color per tab
+
+Give each `BarItem` its own `selectedColor` and `indicatorColor`. The indicator fades between colors as it slides.
+
+```kotlin
+val items = listOf(
+    BarItem("Home", Icons.Rounded.Home, selectedColor = Blue, indicatorColor = Blue.copy(alpha = 0.22f)),
+    BarItem("Search", Icons.Rounded.Search, selectedColor = Violet, indicatorColor = Violet.copy(alpha = 0.22f)),
+    BarItem("Saved", Icons.Rounded.Favorite, selectedColor = Pink, indicatorColor = Pink.copy(alpha = 0.22f)),
+    // ...
+)
+```
+
+![Colorful tabs](images/custom/colorful-tabs.png)
+
+### Your own icons (drawables, resources)
+
+Use `painter` instead of `icon` for drawable resources or any `Painter`. Set `tintIcon = false` for multicolor
+icons, logos or avatars so they keep their own colors.
+
+```kotlin
+BarItem(
+    label = "Home",
+    painter = { painterResource(R.drawable.ic_home_outline) },
+    selectedPainter = { painterResource(R.drawable.ic_home_filled) },
+)
+
+BarItem(
+    label = "Me",
+    painter = { rememberAsyncImagePainter(user.avatarUrl) }, // e.g. with Coil
+    tintIcon = false,
 )
 ```
 

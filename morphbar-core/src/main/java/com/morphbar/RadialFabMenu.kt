@@ -21,7 +21,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -97,12 +96,14 @@ fun RadialFabMenu(
                     .semantics { contentDescription = action.label },
                 contentAlignment = Alignment.Center,
             ) {
-                Image(
-                    painter = rememberVectorPainter(action.icon),
-                    contentDescription = null,
-                    colorFilter = ColorFilter.tint(colors.actionContent),
-                    modifier = Modifier.size(22.dp),
-                )
+                itemPainter(action, selected = false)?.let { painter ->
+                    Image(
+                        painter = painter,
+                        contentDescription = null,
+                        colorFilter = if (action.tintIcon) ColorFilter.tint(colors.actionContent) else null,
+                        modifier = Modifier.size(22.dp),
+                    )
+                }
             }
         }
         Box(

@@ -1,6 +1,18 @@
 # Changelog
 
-## 0.1.0 — unreleased
+## 0.2.0 — unreleased
+
+- Text: `labelStyle` and `selectedLabelStyle` (any `TextStyle`: size, weight, font), `labelSpacing`
+- Icons: `selectedIconSize` (animated), `BarItem.painter` / `selectedPainter` for drawables and any `Painter`,
+  `BarItem.tintIcon = false` for multicolor icons
+- Colors: per-item `selectedColor` and `indicatorColor` (indicator color fades between tabs),
+  separate `BarColors.selectedLabel` / `unselectedLabel`
+- `dotSize` / `selectedDotSize` for `ItemDisplay.Dot`
+- Long labels end with "…" instead of being clipped
+- Sample app: Playground card with live controls
+- `BarItem.icon` is now optional (nullable) so items can use a `painter` instead
+
+## 0.1.0 — 2026-12-02
 
 - `MorphBar` composable with interchangeable shapes, materials and indicators
 - Shapes: Pill, Rounded, Split Dock, Center Notch, Follow Notch, Bump, Wave

@@ -109,3 +109,9 @@ private fun IslandShowcasePreview() {
 private fun GalleryPreview() {
     MaterialTheme(colorScheme = darkColorScheme()) { GalleryScreen() }
 }
+
+@Preview(name = "Playground (interactive)", widthDp = 400, heightDp = 640)
+@Composable
+private fun PlaygroundPreview() {
+    PreviewFrame { PlaygroundCard() }
+}

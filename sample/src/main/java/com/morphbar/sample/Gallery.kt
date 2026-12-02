@@ -132,6 +132,8 @@ fun GalleryScreen() {
                     )
                 }
             }
+            item { FamilyHeader("Playground") }
+            item { PlaygroundCard() }
             item { FamilyHeader("Island modes") }
             item { IslandShowcase() }
             BarPresets.byFamily.forEach { (family, presets) ->
