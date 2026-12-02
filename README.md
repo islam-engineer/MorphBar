@@ -1,5 +1,9 @@
 # MorphBar
 
+[![JitPack](https://jitpack.io/v/islam-engineer/MorphBar.svg)](https://jitpack.io/#islam-engineer/MorphBar)
+[![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
+![minSdk](https://img.shields.io/badge/minSdk-24-green.svg)
+
 **A bottom navigation bar for Jetpack Compose with 64 ready-made styles** — glass, neon, neumorphic,
 brutalist, notches, waves, hexagons, a radial action menu and morphing "island" modes.
 
