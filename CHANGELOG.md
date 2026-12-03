@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Follow-notch and bump shapes keep a full rounded corner when the first or last tab is selected, instead of a thin sliver next to the curve
 - Pill indicator grows to cover the label when labels are shown (Docked Solid, Segmented Glass Tabs and any style with `LabelMode.Always`)
 - Faster animation: the bar background and its glows are drawn in a separate layer and no longer repainted on every frame (except shapes that follow the selection); blur filters are reused
 - `BarIndicator.drawIndicator(anchor, colors, labelShift)` overload for custom indicators that want to cover labels

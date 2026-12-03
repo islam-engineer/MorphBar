@@ -181,6 +181,9 @@ data class WaveBarShape(
 
 private fun Size.toRect() = Rect(0f, 0f, width, height)
 
+/** Narrowest the outer side of a notch or bump may get near an edge, as a fraction of its normal width. */
+private const val MinShoulder = 0.72f
+
 /**
  * Rounded rectangle with an optional smooth dip (positive [notchDepth]) or bump
  * (negative [notchDepth]) in the top edge, centered at [notchCenterX].
@@ -199,18 +202,24 @@ internal fun buildBarPath(
     val bc = bottomCorner.coerceAtMost(h / 2f).coerceAtMost(w / 2f)
     val half = notchRadius * 1.35f
     val hasNotch = notchDepth != 0f && notchRadius > 0f && w > 2f * half
-    val cx = if (hasNotch) notchCenterX.coerceIn(half, w - half) else 0f
-    // Near an edge the top corner shrinks so the notch can sit right above the first/last item.
-    val left = if (hasNotch) tc.coerceAtMost(cx - half).coerceAtLeast(0f) else tc
-    val right = if (hasNotch) tc.coerceAtMost(w - cx - half).coerceAtLeast(0f) else tc
+    // Near an edge, first narrow the notch's outer side (down to MinShoulder of its width) so the
+    // top corner keeps its full radius; only if that is not enough does the corner shrink.
+    val cxMin = half * MinShoulder
+    val cx = if (hasNotch) notchCenterX.coerceIn(cxMin, w - cxMin) else 0f
+    val kLeft = if (hasNotch) ((cx - tc) / half).coerceIn(MinShoulder, 1f) else 1f
+    val kRight = if (hasNotch) ((w - cx - tc) / half).coerceIn(MinShoulder, 1f) else 1f
+    val left = if (hasNotch) tc.coerceAtMost(cx - half * kLeft).coerceAtLeast(0f) else tc
+    val right = if (hasNotch) tc.coerceAtMost(w - cx - half * kRight).coerceAtLeast(0f) else tc
 
     return Path().apply {
         moveTo(0f, left)
         if (left > 0f) arcTo(Rect(0f, 0f, 2 * left, 2 * left), 180f, 90f, false) else lineTo(0f, 0f)
         if (hasNotch) {
-            lineTo(cx - half, 0f)
-            cubicTo(cx - notchRadius, 0f, cx - notchRadius, notchDepth, cx, notchDepth)
-            cubicTo(cx + notchRadius, notchDepth, cx + notchRadius, 0f, cx + half, 0f)
+            val rl = notchRadius * kLeft
+            val rr = notchRadius * kRight
+            lineTo(cx - half * kLeft, 0f)
+            cubicTo(cx - rl, 0f, cx - rl, notchDepth, cx, notchDepth)
+            cubicTo(cx + rr, notchDepth, cx + rr, 0f, cx + half * kRight, 0f)
         }
         lineTo(w - right, 0f)
         if (right > 0f) arcTo(Rect(w - 2 * right, 0f, w, 2 * right), 270f, 90f, false)
