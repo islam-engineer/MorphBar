@@ -24,25 +24,42 @@ interface BarIndicator {
 
     /** [anchor] is the selected icon's resting center; it slides between items while animating. */
     fun DrawScope.drawIndicator(anchor: Offset, colors: BarColors)
+
+    /**
+     * Used when labels show under the icons. [labelShift] is how far (px) the icon was moved up to make
+     * room for its label, so icon + label are centered at `anchor.y + labelShift`.
+     * By default the indicator ignores the label.
+     */
+    fun DrawScope.drawIndicator(anchor: Offset, colors: BarColors, labelShift: Float) =
+        drawIndicator(anchor, colors)
 }
 
 object NoIndicator : BarIndicator {
     override fun DrawScope.drawIndicator(anchor: Offset, colors: BarColors) = Unit
 }
 
-/** Rounded background behind the icon. [cornerRadius] null = fully rounded. */
+/**
+ * Rounded background behind the icon. [cornerRadius] null = fully rounded.
+ * When labels are shown it grows to cover the icon and its label.
+ */
 data class PillIndicator(
     val width: Dp = 60.dp,
     val height: Dp = 36.dp,
     val cornerRadius: Dp? = null,
 ) : BarIndicator {
-    override fun DrawScope.drawIndicator(anchor: Offset, colors: BarColors) {
+    override fun DrawScope.drawIndicator(anchor: Offset, colors: BarColors) =
+        drawIndicator(anchor, colors, labelShift = 0f)
+
+    override fun DrawScope.drawIndicator(anchor: Offset, colors: BarColors, labelShift: Float) {
         val w = width.toPx()
-        val h = height.toPx()
-        val r = cornerRadius?.toPx() ?: (h / 2f)
+        val baseHeight = height.toPx()
+        val h = baseHeight + 2f * labelShift
+        // Keep the corner of the icon-only pill so a taller pill becomes a rounded rectangle, not an oval.
+        val r = cornerRadius?.toPx() ?: (baseHeight / 2f)
+        val centerY = anchor.y + labelShift
         drawRoundRect(
             color = colors.indicator,
-            topLeft = Offset(anchor.x - w / 2f, anchor.y - h / 2f),
+            topLeft = Offset(anchor.x - w / 2f, centerY - h / 2f),
             size = Size(w, h),
             cornerRadius = CornerRadius(r),
         )
@@ -260,5 +277,9 @@ data class CombinedIndicator(val indicators: List<BarIndicator>) : BarIndicator 
 
     override fun DrawScope.drawIndicator(anchor: Offset, colors: BarColors) {
         indicators.forEach { with(it) { drawIndicator(anchor, colors) } }
+    }
+
+    override fun DrawScope.drawIndicator(anchor: Offset, colors: BarColors, labelShift: Float) {
+        indicators.forEach { with(it) { drawIndicator(anchor, colors, labelShift) } }
     }
 }

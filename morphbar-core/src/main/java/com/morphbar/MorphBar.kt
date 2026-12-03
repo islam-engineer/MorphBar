@@ -33,6 +33,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ColorFilter
@@ -97,22 +98,31 @@ fun MorphBar(
             )
             .fillMaxWidth()
             .height(style.height)
+            // Static shapes: the container (with its blurs and shadows) is drawn here, outside the
+            // animated layer below, so it is recorded once and not repainted on every animation frame.
             .drawWithCache {
-                // Static shapes are built once per size; moving shapes every frame.
                 val staticPath = if (style.shape.followsSelection) null
                 else style.shape.createPath(size, size.width / 2f, count, this)
                 onDrawBehind {
-                    val ltrX = insetPx + slotCenterX(animatedIndex.value, count, size.width - 2 * insetPx, gapPx)
-                    // Row places item 0 on the right in RTL, so mirror the anchor too.
-                    val anchorX = if (layoutDirection == LayoutDirection.Rtl) size.width - ltrX else ltrX
-                    val path = staticPath ?: style.shape.createPath(size, anchorX, count, this)
+                    if (staticPath != null) with(style.material) { drawContainer(staticPath, style.colors) }
+                }
+            }
+            // Separate layer: animation reads below only invalidate this layer.
+            .graphicsLayer()
+            .drawBehind {
+                val ltrX = insetPx + slotCenterX(animatedIndex.value, count, size.width - 2 * insetPx, gapPx)
+                // Row places item 0 on the right in RTL, so mirror the anchor too.
+                val anchorX = if (layoutDirection == LayoutDirection.Rtl) size.width - ltrX else ltrX
+                if (style.shape.followsSelection) {
+                    // Moving shapes (notch, bump, wave) are rebuilt every frame.
+                    val path = style.shape.createPath(size, anchorX, count, this)
                     with(style.material) { drawContainer(path, style.colors) }
-                    val colors = indicatorColor.value.let {
-                        if (it == style.colors.indicator) style.colors else style.colors.copy(indicator = it)
-                    }
-                    with(style.indicator) {
-                        drawIndicator(Offset(anchorX, size.height / 2f - labelShiftPx), colors)
-                    }
+                }
+                val colors = indicatorColor.value.let {
+                    if (it == style.colors.indicator) style.colors else style.colors.copy(indicator = it)
+                }
+                with(style.indicator) {
+                    drawIndicator(Offset(anchorX, size.height / 2f - labelShiftPx), colors, labelShiftPx)
                 }
             },
     ) {

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Pill indicator grows to cover the label when labels are shown (Docked Solid, Segmented Glass Tabs and any style with `LabelMode.Always`)
+- Faster animation: the bar background and its glows are drawn in a separate layer and no longer repainted on every frame (except shapes that follow the selection); blur filters are reused
+- `BarIndicator.drawIndicator(anchor, colors, labelShift)` overload for custom indicators that want to cover labels
 - Smaller lens bubble in the Liquid Glass, Water-drop Lens and Holographic Lens styles (`LensIndicator` default 52dp → 44dp), so it no longer touches the bar edges; the highlight moved to the rim, clear of the icon
 
 ## 0.2.0 — 2026-12-02

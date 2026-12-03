@@ -36,9 +36,18 @@ private fun DrawScope.drawBlurred(
             }
             configure()
         }
-        paint.asFrameworkPaint().maskFilter = BlurMaskFilter(radius, BlurMaskFilter.Blur.NORMAL)
+        paint.asFrameworkPaint().maskFilter = blurFilter(radius)
         canvas.drawPath(path, paint)
     }
+}
+
+// BlurMaskFilter is immutable and the same few radii are used over and over, so reuse them
+// instead of creating native objects on every draw. Drawing happens on the main thread only.
+private val blurFilters = HashMap<Float, BlurMaskFilter>()
+
+private fun blurFilter(radius: Float): BlurMaskFilter {
+    if (blurFilters.size > 32) blurFilters.clear()
+    return blurFilters.getOrPut(radius) { BlurMaskFilter(radius, BlurMaskFilter.Blur.NORMAL) }
 }
 
 /** Fill plus a thin border in [BarColors.accent], optionally glowing. */
