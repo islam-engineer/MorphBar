@@ -18,7 +18,7 @@ Then add the library:
 
 ```kotlin
 dependencies {
-    implementation("com.github.islam-engineer.MorphBar:morphbar-presets:0.2.0")
+    implementation("com.github.islam-engineer.MorphBar:morphbar-presets:0.2.1")
 }
 ```
 

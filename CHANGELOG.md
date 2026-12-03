@@ -1,6 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.2.1 — 2026-12-03
+
+Polish and performance. No breaking changes.
+
+> Upgrade note: `LensIndicator` is smaller by default (52dp → 44dp). For the old look use `LensIndicator(diameter = 52.dp)`.
 
 - Follow-notch and bump shapes keep a full rounded corner when the first or last tab is selected, instead of a thin sliver next to the curve
 - Pill indicator grows to cover the label when labels are shown (Docked Solid, Segmented Glass Tabs and any style with `LabelMode.Always`)

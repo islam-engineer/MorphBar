@@ -47,10 +47,10 @@ dependencyResolutionManagement {
 
 // app/build.gradle.kts
 dependencies {
-    implementation("com.github.islam-engineer.MorphBar:morphbar-presets:0.2.0") // everything
+    implementation("com.github.islam-engineer.MorphBar:morphbar-presets:0.2.1") // everything
     // or pick parts:
-    // implementation("com.github.islam-engineer.MorphBar:morphbar-core:0.2.0")    // API + shapes + indicators
-    // implementation("com.github.islam-engineer.MorphBar:morphbar-effects:0.2.0") // glow / glass / neon materials
+    // implementation("com.github.islam-engineer.MorphBar:morphbar-core:0.2.1")    // API + shapes + indicators
+    // implementation("com.github.islam-engineer.MorphBar:morphbar-effects:0.2.1") // glow / glass / neon materials
 }
 ```
 
@@ -232,7 +232,7 @@ All sizes are in `dp`. `centerGap` leaves room for `centerAction`; a negative `c
 | `UnderlineIndicator` | `width` (22dp), `thickness` (3dp), `edgePadding` (7dp), `atTop` (false) |
 | `GlowIndicator` | `radius` (30dp), `beam` (false) |
 | `RaisedCircleIndicator` | `diameter` (52dp), `lift` (30dp) |
-| `LensIndicator` | `diameter` (52dp), `lift` (0dp) |
+| `LensIndicator` | `diameter` (44dp), `lift` (0dp) |
 | `PolygonIndicator` | `sides` (6), `diameter` (54dp), `lift` (26dp), `rotationDegrees`, `outlined`, `glow` |
 | `OrbIndicator` | `diameter` (20dp), `glowRadius` (30dp) |
 | `CombinedIndicator` | `indicators` (list, drawn in order) |
