@@ -133,7 +133,7 @@ data class RaisedCircleIndicator(
  * Visual approximation; true refraction (AGSL, API 33+) is planned for v0.2.
  */
 data class LensIndicator(
-    val diameter: Dp = 52.dp,
+    val diameter: Dp = 44.dp,
     val lift: Dp = 0.dp,
 ) : BarIndicator {
     override val selectedIconLift: Dp get() = lift
@@ -144,11 +144,11 @@ data class LensIndicator(
         drawCircle(
             brush = Brush.radialGradient(
                 listOf(Color.Black.copy(alpha = 0.18f), Color.Transparent),
-                center = c + Offset(0f, r * 0.25f),
-                radius = r * 1.25f,
+                center = c + Offset(0f, r * 0.2f),
+                radius = r * 1.12f,
             ),
-            radius = r * 1.25f,
-            center = c + Offset(0f, r * 0.25f),
+            radius = r * 1.12f,
+            center = c + Offset(0f, r * 0.2f),
         )
         drawCircle(
             brush = Brush.radialGradient(
@@ -169,10 +169,11 @@ data class LensIndicator(
             center = c,
             style = Stroke(1.5.dp.toPx()),
         )
+        // Small highlight near the top rim, kept clear of the icon.
         drawOval(
-            color = Color.White.copy(alpha = 0.45f),
-            topLeft = c + Offset(-r * 0.55f, -r * 0.7f),
-            size = Size(r * 0.7f, r * 0.32f),
+            color = Color.White.copy(alpha = 0.4f),
+            topLeft = c + Offset(-r * 0.48f, -r * 0.84f),
+            size = Size(r * 0.56f, r * 0.2f),
         )
     }
 }

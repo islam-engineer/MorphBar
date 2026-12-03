@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Smaller lens bubble in the Liquid Glass, Water-drop Lens and Holographic Lens styles (`LensIndicator` default 52dp → 44dp), so it no longer touches the bar edges; the highlight moved to the rim, clear of the icon
+
 ## 0.2.0 — 2026-12-02
 
 - Text: `labelStyle` and `selectedLabelStyle` (any `TextStyle`: size, weight, font), `labelSpacing`

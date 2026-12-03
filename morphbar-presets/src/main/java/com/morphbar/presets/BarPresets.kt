@@ -253,7 +253,7 @@ object BarPresets {
             "Water-drop Lens", "Glass",
             BarStyle(
                 material = FrostedGlassMaterial(opacity = 0.45f),
-                indicator = LensIndicator(diameter = 56.dp, lift = 8.dp),
+                indicator = LensIndicator(diameter = 48.dp, lift = 8.dp),
                 colors = dark.copy(container = Color(0xFF6B7591), indicator = Color.White),
             ),
             glassBackdrop,
@@ -270,7 +270,7 @@ object BarPresets {
             "Holographic Lens", "Glass",
             BarStyle(
                 material = HolographicMaterial(),
-                indicator = LensIndicator(diameter = 50.dp, lift = 14.dp),
+                indicator = LensIndicator(diameter = 44.dp, lift = 12.dp),
                 colors = light.copy(indicator = Color.White),
             ),
             glassBackdrop,
