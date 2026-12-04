@@ -28,6 +28,16 @@ android {
     buildFeatures {
         compose = true
     }
+    buildTypes {
+        // Release-like build for the benchmark: R8, not debuggable, signed with the debug key.
+        create("benchmark") {
+            initWith(getByName("release"))
+            isMinifyEnabled = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
+        }
+    }
 }
 
 dependencies {

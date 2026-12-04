@@ -1,14 +1,18 @@
 package com.morphbar
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.graphics.ColorProducer
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.isSpecified
+import androidx.compose.ui.layout.layout
+import kotlin.math.roundToInt
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -157,6 +161,9 @@ fun MorphBar(
     }
 }
 
+// Everything that animates when the selection changes (tint, label color, icon and dot size, label reveal)
+// is read in the draw or layout phase, never in composition. A tab switch recomposes each slot once; the
+// animation frames after it only redraw or re-measure.
 @Composable
 private fun RowScope.MorphBarSlot(
     item: BarItem,
@@ -167,11 +174,11 @@ private fun RowScope.MorphBarSlot(
     onClick: () -> Unit,
 ) {
     val colors = style.colors
-    val tint by animateColorAsState(
+    val tint = animateColorAsState(
         targetValue = if (selected) item.selectedColor ?: colors.selectedContent else colors.unselectedContent,
         label = "MorphBarTint",
     )
-    val labelColor by animateColorAsState(
+    val labelColor = animateColorAsState(
         targetValue = if (selected) {
             item.selectedColor ?: colors.selectedLabel ?: colors.selectedContent
         } else {
@@ -179,8 +186,8 @@ private fun RowScope.MorphBarSlot(
         },
         label = "MorphBarLabelColor",
     )
-    val labelStyle = (if (selected) style.selectedLabelStyle ?: style.labelStyle else style.labelStyle)
-        .merge(TextStyle(color = labelColor))
+    val labelStyle = if (selected) style.selectedLabelStyle ?: style.labelStyle else style.labelStyle
+    val labelColorProducer = remember(labelColor) { ColorProducer { labelColor.value } }
     val showLabel = when (style.labelMode) {
         LabelMode.Always -> true
         LabelMode.SelectedOnly -> selected
@@ -204,58 +211,90 @@ private fun RowScope.MorphBarSlot(
     ) {
         when (style.itemDisplay) {
             ItemDisplay.Icon -> {
-                val iconSize by animateDpAsState(
+                val iconSize = animateDpAsState(
                     targetValue = if (selected) style.selectedIconSize ?: style.iconSize else style.iconSize,
                     label = "MorphBarIconSize",
                 )
                 val painter = itemPainter(item, selected)
-                // Fixed-size slot (the largest icon size) so labels line up while sizes animate.
+                // Fixed-size slot (the largest icon size) so labels line up; the size animates as a scale.
                 val slot = maxOf(style.iconSize, style.selectedIconSize ?: style.iconSize)
-                Box(Modifier.size(slot), contentAlignment = Alignment.Center) {
-                    if (painter != null) {
-                        Image(
-                            painter = painter,
-                            contentDescription = if (showLabel) null else item.label,
-                            colorFilter = if (item.tintIcon) ColorFilter.tint(tint) else null,
-                            modifier = Modifier
-                                .size(iconSize)
-                                .graphicsLayer {
-                                    // Read in the layer block: animating the lift never recomposes.
-                                    val fraction = (1f - abs(animatedIndex.value - index)).coerceIn(0f, 1f)
-                                    translationY = -liftPx * fraction
-                                },
-                        )
-                    }
+                if (painter != null) {
+                    Spacer(
+                        Modifier
+                            .size(slot)
+                            .then(if (showLabel) Modifier else Modifier.semantics { contentDescription = item.label })
+                            .graphicsLayer {
+                                // Read in the layer block: lift and size animate without recomposing.
+                                val fraction = (1f - abs(animatedIndex.value - index)).coerceIn(0f, 1f)
+                                translationY = -liftPx * fraction
+                                val scale = iconSize.value.toPx() / slot.toPx()
+                                scaleX = scale
+                                scaleY = scale
+                            }
+                            .drawBehind { drawFitted(painter, if (item.tintIcon) ColorFilter.tint(tint.value) else null) },
+                    )
+                } else {
+                    Spacer(Modifier.size(slot))
                 }
-                AnimatedVisibility(visible = showLabel) {
+                if (style.labelMode != LabelMode.Never) {
+                    val reveal = animateFloatAsState(if (showLabel) 1f else 0f, label = "MorphBarLabelReveal")
                     BasicText(
                         text = item.label,
                         style = labelStyle,
+                        color = labelColorProducer,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(top = style.labelSpacing),
+                        modifier = Modifier
+                            .then(if (showLabel) Modifier else Modifier.clearAndSetSemantics { })
+                            // Height and fade animate in layout and draw, like AnimatedVisibility but
+                            // without recomposing on every frame.
+                            .layout { measurable, constraints ->
+                                val placeable = measurable.measure(constraints)
+                                val spacing = style.labelSpacing.roundToPx()
+                                val height = ((placeable.height + spacing) * reveal.value).roundToInt().coerceAtLeast(0)
+                                layout(placeable.width, height) { placeable.placeRelative(0, spacing) }
+                            }
+                            .graphicsLayer {
+                                alpha = reveal.value.coerceIn(0f, 1f)
+                                clip = true
+                            },
                     )
                 }
             }
             ItemDisplay.Dot -> {
-                val dot by animateDpAsState(
+                val dot = animateDpAsState(
                     targetValue = if (selected) style.selectedDotSize else style.dotSize,
                     label = "MorphBarDot",
                 )
-                Box(
+                Spacer(
                     Modifier
-                        .size(dot)
-                        .background(tint, CircleShape)
-                        .semantics { contentDescription = item.label },
+                        .size(maxOf(style.dotSize, style.selectedDotSize))
+                        .semantics { contentDescription = item.label }
+                        .drawBehind { drawCircle(tint.value, radius = dot.value.toPx() / 2f) },
                 )
             }
             ItemDisplay.Text -> BasicText(
                 text = item.label,
                 style = labelStyle,
+                color = labelColorProducer,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
         }
+    }
+}
+
+/** Draws [painter] scaled to fit this area and centered, like `Image` with `ContentScale.Fit`. */
+private fun DrawScope.drawFitted(painter: Painter, colorFilter: ColorFilter?) {
+    val intrinsic = painter.intrinsicSize
+    val target = if (intrinsic.isSpecified && intrinsic.width > 0f && intrinsic.height > 0f) {
+        val scale = minOf(size.width / intrinsic.width, size.height / intrinsic.height)
+        Size(intrinsic.width * scale, intrinsic.height * scale)
+    } else {
+        size
+    }
+    translate((size.width - target.width) / 2f, (size.height - target.height) / 2f) {
+        with(painter) { draw(target, colorFilter = colorFilter) }
     }
 }
 

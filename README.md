@@ -268,6 +268,16 @@ See [Islands & radial menu](docs/islands-and-radial.md).
 Each part is a small interface (`BarShape`, `BarMaterial`, `BarIndicator`). See
 [Customization → Write your own](docs/customization.md#write-your-own).
 
+## Performance
+
+Measured on a low-end phone (Oppo A5s, Helio P35, Android 8.1, 720p), all 64 presets, release build:
+
+- A tab switch recomposes the bar in **1 frame**; the animation after it is drawing only (0.2.1: 10.5 frames)
+- **71** composables run per tab switch (0.2.1: 587)
+- **2.8%** of animation frames go over 16.7 ms (0.2.1: 3.6%); p90 frame time 13.5 ms
+
+Every preset's numbers and how to run the benchmark yourself: [Performance](docs/performance.md).
+
 ## Documentation
 
 | Guide | |
@@ -276,6 +286,7 @@ Each part is a small interface (`BarShape`, `BarMaterial`, `BarIndicator`). See
 | [Preset gallery](docs/presets.md) | all 64 presets with pictures |
 | [Customization](docs/customization.md) | mix parts, colors, sizes, write your own shape / material / indicator |
 | [Islands & radial menu](docs/islands-and-radial.md) | media player, voice, AI prompt, radial fan |
+| [Performance](docs/performance.md) | low-end phone benchmark, all 64 presets |
 | [Publishing](docs/publishing.md) | how this library is released to Maven Central |
 
 ## Project layout

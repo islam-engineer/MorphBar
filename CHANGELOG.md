@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Tab switches recompose the bar once: the animated tint, icon size, lift, dot and label reveal are read while
+  drawing or laying out, not while composing. On a low-end phone this cuts composables run per switch from 587 to
+  71 and slow frames from 3.6% to 2.8% (see [Performance](docs/performance.md))
+- Sample: `BenchmarkActivity` and a `benchmark` build type to measure every preset on your own phone
+
 ## 0.2.1 — 2026-12-03
 
 Polish and performance. No breaking changes.

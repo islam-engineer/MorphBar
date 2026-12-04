@@ -13,6 +13,11 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Low-end benchmark: adb shell am start -n com.morphbar.sample/.BenchmarkActivity -->
+        <activity
+            android:name=".BenchmarkActivity"
+            android:exported="true" />
     </application>
 
 </manifest>
