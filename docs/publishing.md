@@ -127,7 +127,7 @@ This uploads the three modules, signs them and releases them. Then:
 Anyone can now use:
 
 ```kotlin
-implementation("io.github.islam-engineer.morphbar:morphbar-presets:0.2.1")
+implementation("io.github.islam-engineer.morphbar:morphbar-presets:0.2.2")
 ```
 
 > A version on Maven Central can **never be changed or deleted**. If something is wrong, release `0.1.1`.
@@ -173,7 +173,7 @@ repository, and builds run on JitPack's servers.
    repositories { maven("https://jitpack.io") }
 
    // app/build.gradle.kts
-   implementation("com.github.islam-engineer.MorphBar:morphbar-presets:0.2.1")
+   implementation("com.github.islam-engineer.MorphBar:morphbar-presets:0.2.2")
    ```
 
 ## After publishing: getting users

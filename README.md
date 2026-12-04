@@ -47,10 +47,10 @@ dependencyResolutionManagement {
 
 // app/build.gradle.kts
 dependencies {
-    implementation("com.github.islam-engineer.MorphBar:morphbar-presets:0.2.1") // everything
+    implementation("com.github.islam-engineer.MorphBar:morphbar-presets:0.2.2") // everything
     // or pick parts:
-    // implementation("com.github.islam-engineer.MorphBar:morphbar-core:0.2.1")    // API + shapes + indicators
-    // implementation("com.github.islam-engineer.MorphBar:morphbar-effects:0.2.1") // glow / glass / neon materials
+    // implementation("com.github.islam-engineer.MorphBar:morphbar-core:0.2.2")    // API + shapes + indicators
+    // implementation("com.github.islam-engineer.MorphBar:morphbar-effects:0.2.2") // glow / glass / neon materials
 }
 ```
 

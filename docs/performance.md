@@ -22,10 +22,10 @@ During those 8 switches:
 
 ## Results
 
-"Before" is 0.2.1. "After" is the current code, where the animated tint, icon size, lift, dot and label reveal
+"Before" is 0.2.1. "After" is 0.2.2, where the animated tint, icon size, lift, dot and label reveal
 are read only while drawing or laying out, never while composing.
 
-| | 0.2.1 | now |
+| | 0.2.1 | 0.2.2 |
 |---|---|---|
 | Recomposing frames per tab switch (average) | 10.5 | **1.0** |
 | Composables run per tab switch (average) | 587 | **71** |

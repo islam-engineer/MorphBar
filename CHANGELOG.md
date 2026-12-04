@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.2.2 — 2026-12-04
+
+Faster tab switches on low-end phones. No API changes.
 
 - Tab switches recompose the bar once: the animated tint, icon size, lift, dot and label reveal are read while
   drawing or laying out, not while composing. On a low-end phone this cuts composables run per switch from 587 to
